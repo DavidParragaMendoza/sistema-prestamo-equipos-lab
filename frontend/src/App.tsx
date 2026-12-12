@@ -1,6 +1,7 @@
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { Navbar } from './components/Navbar'
 import { LoginPage } from './pages/LoginPage'
+import { SolicitanteDashboard } from './pages/SolicitanteDashboard'
 
 function AppContent() {
   const { usuario, cargando } = useAuth()
@@ -21,10 +22,14 @@ function AppContent() {
     <div className="app-shell">
       <Navbar />
       <main className="container">
-        <section className="card">
-          <h2>Panel {usuario.rol}</h2>
-          <p>Sesión iniciada como {usuario.username}.</p>
-        </section>
+        {usuario.rol === 'SOLICITANTE' ? (
+          <SolicitanteDashboard />
+        ) : (
+          <section className="card">
+            <h2>Panel LABORATORISTA</h2>
+            <p>Sesión iniciada como {usuario.username}.</p>
+          </section>
+        )}
       </main>
     </div>
   )
