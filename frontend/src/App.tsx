@@ -1,5 +1,6 @@
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { Navbar } from './components/Navbar'
+import { LaboratoristaDashboard } from './pages/LaboratoristaDashboard'
 import { LoginPage } from './pages/LoginPage'
 import { SolicitanteDashboard } from './pages/SolicitanteDashboard'
 
@@ -9,7 +10,7 @@ function AppContent() {
   if (cargando) {
     return (
       <main className="container">
-        <p>Verificando sesión...</p>
+        <p className="muted">Verificando sesión...</p>
       </main>
     )
   }
@@ -22,14 +23,7 @@ function AppContent() {
     <div className="app-shell">
       <Navbar />
       <main className="container">
-        {usuario.rol === 'SOLICITANTE' ? (
-          <SolicitanteDashboard />
-        ) : (
-          <section className="card">
-            <h2>Panel LABORATORISTA</h2>
-            <p>Sesión iniciada como {usuario.username}.</p>
-          </section>
-        )}
+        {usuario.rol === 'LABORATORISTA' ? <LaboratoristaDashboard /> : <SolicitanteDashboard />}
       </main>
     </div>
   )
