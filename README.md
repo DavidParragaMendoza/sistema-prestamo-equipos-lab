@@ -137,3 +137,27 @@ npm run build
    - `feat/persistence`
    - `feat/security-api`
    - `feat/frontend`
+
+---
+
+## Uso Auditado de IA
+
+### Rol de la IA
+
+Durante el desarrollo se utilizó un asistente de IA estrictamente como copiloto de apoyo técnico para acelerar el scaffolding inicial, redactar borradores de pruebas y documentación, contrastar contratos entre capas y diagnosticar incidencias puntuales de entorno (como la migración de anotaciones de prueba en Spring Boot 4.2 y colisiones de puertos en Windows). La definición de la arquitectura, el criterio técnico, el manejo del flujo Git y la verificación final de cada entregable mediante compilación y ejecución de pruebas fueron dirigidos y validados por el equipo desarrollador.
+
+### Evolución
+
+- **Base reproducible:** Se partió de Spring Initializr (Spring Boot 4.2, Java 21, Maven, Flyway, Testcontainers) y Vite + React + TypeScript con proxy `/api`, junto con `docker-compose.yml` para PostgreSQL 16.
+- **Desarrollo modular en paralelo:** El proyecto se dividió en 4 ramas con carpetas exclusivas (`feat/core`, `feat/security-api`, `feat/persistence` y `feat/frontend`) para aislar el *Functional Core* de los adaptadores y la interfaz.
+- **Validación incremental y depuración:** Se completó la matriz de 6 niveles de pruebas (32/32 en verde contra PostgreSQL real vía Testcontainers) y se resolvieron ajustes específicos de Spring Boot 4.2 (`@WebMvcTest`, `@DataJpaTest`), ejecución de `npm.cmd` en PowerShell y colisión del puerto `5432`.
+- **Integración y sincronización:** Tras fusionar los Pull Requests, se sincronizaron `main` y `develop` verificando ausencia de diferencias (`git diff main develop`) y ejecución local completa.
+
+### Control de decisiones
+
+| Tema | Sugerencia de la IA | Decisión (Aceptada / Ajustada / Rechazada) | Criterio aplicado |
+|---|---|---|---|
+| Arquitectura hexagonal y seguridad CSRF | Mantener `domain/` sin Spring/JPA, sesión server-side con renovación CSRF y proxy `/api` en Vite | **Aceptada** | Garantiza cumplimiento estricto de `NFR-04`, `NFR-05` y `NFR-14`, validado con 32 pruebas automatizadas y `npm run build`. |
+| Continuidad entre `feat/core` y `feat/security-api` | Pausar el desarrollo de controladores hasta completar el PR #1 en `develop` | **Ajustada** | Se integró `feat/core` directamente con `git merge` en la rama de trabajo para avanzar sin bloqueos y evitar conflictos `add/add` de copias manuales. |
+| Control de archivos internos (`docs/`) | Versionar todos los documentos de planificación dentro de `docs/` | **Ajustada** | Se conservó `docs/` en `.gitignore` para mantener limpio el repositorio público y dejar únicamente la documentación oficial en `README.md`. |
+| Colisión en puerto `5432` (PostgreSQL local vs Docker) | Cambiar el puerto por defecto del proyecto a `5433` en Docker y `application.properties` | **Rechazada** | Se detuvo el servicio local de PostgreSQL en Windows para preservar el puerto estándar `5432` sin alterar la configuración del repositorio. |
